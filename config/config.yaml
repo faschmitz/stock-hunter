@@ -1,0 +1,137 @@
+# stock-hunter configuration
+# Data lives on the Linux filesystem: SQLite WAL is unreliable on /mnt/c (drvfs).
+data_dir: ~/.local/share/stock-hunter
+
+# Market data source: yahoo | fmp | auto
+#   yahoo - free, covers the whole tape (yfinance). Default.
+#   fmp   - requires a PAID key: the free tier whitelists large caps and returns
+#           HTTP 402 for every micro/small cap, which is exactly backwards here.
+#   auto  - fmp when FMP_API_KEY is set, yahoo otherwise.
+provider: yahoo
+
+universe:
+  exchanges: [NASDAQ, NYSE, AMEX]
+  include_otc: false
+  market_cap_min: 50_000_000
+  market_cap_max: 2_000_000_000
+  refresh_days: 7
+  # Keep every Technology-sector name even when no theme keyword matches.
+  keep_all_tech: true
+  # Dropped outright. SPACs describe the industries they intend to acquire, which reads
+  # to a keyword classifier exactly like a real operating company in that industry.
+  excluded_industries:
+    - Shell Companies
+    - Blank Checks
+
+# Keyword -> theme classification, matched against name + industry + description.
+# "strong" phrases alone qualify a ticker; "weak" ones need two hits.
+themes:
+  quantum:
+    strong:
+      - quantum computing
+      - quantum computer
+      - qubit
+      - quantum processor
+      - quantum processing
+      - trapped ion
+      - superconducting qubit
+      - photonic quantum
+      - quantum networking
+      - quantum encryption
+      - quantum cryptography
+      - quantum key
+      - post-quantum
+      - quantum sensing
+      - quantum algorithm
+    weak:
+      - quantum
+      - annealing
+      - cryogenic
+  ai:
+    strong:
+      - artificial intelligence
+      - machine learning
+      - generative ai
+      - large language model
+      - deep learning
+      - neural network
+      - computer vision
+      - natural language processing
+    weak:
+      - ai-powered
+      - ai platform
+      - predictive analytics
+      - autonomous
+      - speech recognition
+      - algorithmic
+  semis:
+    strong:
+      - semiconductor
+      - integrated circuit
+      - fabless
+      - chip design
+      - wafer
+      - silicon photonics
+      - foundry
+    weak:
+      - photonics
+      - lithography
+      - substrate
+      - rf front-end
+  ml_infra:
+    strong:
+      - data center
+      - gpu cloud
+      - ai infrastructure
+      - inference engine
+      - high performance computing
+    weak:
+      - edge computing
+      - colocation
+      - liquid cooling
+      - interconnect
+
+filters:
+  min_price: 1.00
+  min_avg_dollar_volume_20d: 200_000
+  min_history_days: 126
+
+weights:
+  pillars:
+    hype: 0.30
+    fundamental: 0.30
+    quant: 0.40
+  hype:
+    reddit_z: 0.30
+    reddit_sent: 0.15
+    st_vol_z: 0.125
+    st_bull: 0.075
+    news_z: 0.15
+    trends_slope: 0.10
+    squeeze: 0.10
+  fundamental:
+    rev_growth: 0.20
+    gross_margin: 0.10
+    runway: 0.30
+    dilution: 0.20
+    debt: 0.10
+    insider: 0.10
+  quant:
+    momentum: 0.35
+    rel_strength: 0.15
+    vol_anomaly: 0.15
+    high_52w: 0.10
+    rsi_shape: 0.10
+    vol_adj_ret: 0.15
+
+scan:
+  # Rate-limit funnel: everyone gets Reddit + FMP; only candidates get per-symbol calls.
+  hype_candidate_count: 150
+  trends_finalist_count: 40
+  benchmarks: [IWM, QQQ]
+  price_history_days: 400
+
+posting:
+  top_n: 5
+  dry_run_default: true
+  disclaimer: "Automated screen. Not financial advice - DYOR."
